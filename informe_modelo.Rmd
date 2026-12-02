@@ -1,0 +1,110 @@
+
+---
+title: "Informe de análisis de regresión lineal"
+author: "Kevin Julio Pusari Conislla"
+date: "Diciembre 2026"
+output: html_document
+---
+
+```{r configuracion, include=FALSE}
+knitr::opts_knit$set(
+  root.dir = "C:/Users/96069/OneDrive/Documents/practica-correlacion-r"
+)
+```
+
+# 1. Introducción
+
+El presente trabajo tiene como finalidad analizar la relación entre las horas semanales de práctica con el programa R y los puntajes obtenidos en estadística por un grupo de estudiantes.
+
+Para desarrollar el análisis se utilizó RStudio, que permitió organizar los datos, identificar valores faltantes, realizar procedimientos estadísticos y representar gráficamente los resultados.
+
+# 2. Preparación de los datos
+
+Se trabajó con una base de datos de 11 observaciones. Durante la revisión se identificó un registro con información faltante, por lo que se utilizaron 10 registros completos para realizar el análisis.
+
+```{r}
+# Importación de los datos
+datos <- read.csv("datos/practica.csv")
+
+# Identificación de datos faltantes
+colSums(is.na(datos))
+
+# Selección de registros completos
+datos_completos <- na.omit(datos)
+
+# Cantidad de registros
+nrow(datos)
+nrow(datos_completos)
+```
+
+# 3. Estadística descriptiva
+
+Se calcularon medidas estadísticas descriptivas para conocer el comportamiento de las horas de práctica y los puntajes de estadística.
+
+```{r}
+summary(datos_completos)
+
+mean(datos_completos$horas)
+mean(datos_completos$puntaje)
+
+sd(datos_completos$horas)
+sd(datos_completos$puntaje)
+```
+
+# 4. Correlación de Pearson
+
+Se aplicó la prueba de correlación de Pearson para determinar la relación lineal entre las horas de práctica y los puntajes obtenidos.
+
+```{r}
+prueba <- cor.test(
+  datos_completos$horas,
+  datos_completos$puntaje,
+  method = "pearson"
+)
+
+prueba
+```
+
+# 5. Ajuste del modelo final
+
+Se utilizó un modelo de regresión lineal simple, considerando las horas de práctica como variable independiente y el puntaje de estadística como variable dependiente.
+
+```{r}
+modelo_final <- lm(
+  puntaje ~ horas,
+  data = datos_completos
+)
+
+summary(modelo_final)
+
+# Coeficientes del modelo
+coef(modelo_final)
+
+# Coeficiente de determinación
+summary(modelo_final)$r.squared
+```
+
+# 6. Representación gráfica del modelo
+
+El siguiente gráfico permite observar la relación entre las horas de práctica y los puntajes. Los puntos representan las observaciones y la línea roja muestra el ajuste de la regresión lineal.
+
+```{r}
+plot(
+  datos_completos$horas,
+  datos_completos$puntaje,
+  main = "Horas de práctica y puntaje",
+  xlab = "Horas semanales de práctica con R",
+  ylab = "Puntaje de estadística sobre 20",
+  pch = 19
+)
+
+abline(modelo_final, col = "red", lwd = 2)
+```
+
+# 7. Conclusiones
+
+A partir del análisis realizado, se busca identificar la relación entre las horas semanales de práctica con R y los puntajes de estadística.
+
+El modelo de regresión lineal permite evaluar la tendencia de los datos y conocer qué proporción de la variabilidad de los puntajes puede explicarse mediante las horas de práctica.
+
+Asimismo, el desarrollo de este procedimiento permitió aplicar herramientas estadísticas, organizar la información y generar resultados reproducibles mediante RStudio.
